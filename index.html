@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>米斯特早晚餐中正店 - POS點餐系統</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body data-theme="light">
+
+  <!-- Header Section -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo">米</div>
+      <div class="brand-info">
+        <h1 id="brand-title">米斯特早晚餐中正店</h1>
+        <span id="brand-sub">花蓮市中正路6號 | 專線: 03-8320-199</span>
+      </div>
+    </div>
+
+    <!-- Navigation View Switcher Tabs -->
+    <div class="view-tabs" role="tablist">
+      <button class="view-tab active" id="tab-cashier" role="tab" aria-selected="true">
+        <i class="fa-solid fa-cash-register"></i> 點餐收銀
+      </button>
+      <button class="view-tab" id="tab-kitchen" role="tab" aria-selected="false">
+        <i class="fa-solid fa-fire-burner"></i> 廚房出餐
+        <span class="cart-count" id="kitchen-badge" style="display: none; padding: 1px 6px; margin-left: 4px;">0</span>
+      </button>
+      <button class="view-tab" id="tab-dashboard" role="tab" aria-selected="false">
+        <i class="fa-solid fa-chart-line"></i> 營業統計
+      </button>
+    </div>
+
+    <!-- Status & Clock controls -->
+    <div class="header-controls">
+      <div class="status-badge">
+        <div class="status-dot"></div>
+        <span>系統運作中</span>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" title="切換深淺色模式">
+        <i class="fa-solid fa-moon" id="theme-icon"></i>
+      </button>
+      <div class="system-time" id="clock">10:30:00</div>
+    </div>
+  </header>
+
+  <!-- ==========================================
+       TAB 1: CASHIER POS VIEW
+       ========================================== -->
+  <main class="app-view active" id="cashier-view" role="tabpanel">
+    <!-- Left Category Sidebar -->
+    <aside class="category-sidebar" id="category-list">
+      <!-- Dynamically filled categories -->
+    </aside>
+
+    <!-- Middle Menu Panel -->
+    <section class="menu-container">
+      <div class="menu-header">
+        <div class="search-bar">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="text" id="search-input" class="search-input" placeholder="搜尋菜單餐點... (如：漢堡、蛋餅、紅茶)">
+        </div>
+        <div class="category-desc" id="current-category-desc">全部餐點</div>
+      </div>
+
+      <!-- Item Grid -->
+      <div class="items-grid" id="items-grid">
+        <!-- Dynamically filled item cards -->
+      </div>
+    </section>
+
+    <!-- Right Order Summary Sidebar -->
+    <aside class="cart-sidebar">
+      <div class="cart-header">
+        <div class="cart-title">
+          <i class="fa-solid fa-shopping-cart" style="color: var(--primary);"></i>
+          <span>當前訂單</span>
+          <span class="cart-count" id="cart-count">0</span>
+        </div>
+        <button class="clear-cart-btn" id="clear-cart-btn">
+          <i class="fa-solid fa-trash-can"></i> 清空
+        </button>
+      </div>
+
+      <!-- Service Meta Data (Dine-in, Takeout, Table No) -->
+      <div class="order-meta-panel">
+        <div class="meta-row">
+          <button class="type-btn active" id="type-dine" data-type="dine_in">
+            <i class="fa-solid fa-utensils"></i> 内用
+          </button>
+          <button class="type-btn" id="type-takeout" data-type="takeout">
+            <i class="fa-solid fa-bag-shopping"></i> 外帶
+          </button>
+          <button class="type-btn" id="type-delivery" data-type="delivery">
+            <i class="fa-solid fa-motorcycle"></i> 外送
+          </button>
+        </div>
+
+        <div class="meta-inputs">
+          <!-- Dine-in Input -->
+          <div class="meta-input-container" id="input-dine-container">
+            <input type="number" id="input-table-no" class="meta-input" placeholder="輸入桌號 (1-30)" min="1" max="30">
+          </div>
+          <!-- Takeout Name / Phone -->
+          <div class="meta-input-container" id="input-takeout-container" style="display: none;">
+            <input type="text" id="input-customer-phone" class="meta-input" placeholder="取餐電話/外帶代號">
+          </div>
+          <!-- Delivery Address -->
+          <div class="meta-input-container" id="input-delivery-container" style="display: none;">
+            <input type="text" id="input-delivery-address" class="meta-input" placeholder="輸入外送地址">
+          </div>
+        </div>
+        
+        <input type="text" id="order-global-note" class="meta-input" style="height: 34px;" placeholder="備註 (如：不要美乃滋、飲料後送)">
+      </div>
+
+      <!-- Cart list -->
+      <div class="cart-items" id="cart-items">
+        <!-- Dynamically rendered cart items -->
+      </div>
+
+      <!-- Billing Summary -->
+      <div class="cart-footer">
+        <div class="summary-row">
+          <span>項目小計</span>
+          <span id="summary-subtotal">$0</span>
+        </div>
+        <div class="summary-row" id="delivery-row" style="display: none;">
+          <span>外送運費</span>
+          <span id="summary-shipping">$30</span>
+        </div>
+        <div class="summary-row total">
+          <span>應收總額</span>
+          <span class="total-price" id="summary-total">0</span>
+        </div>
+        <button class="checkout-btn" id="checkout-btn" disabled>
+          <i class="fa-solid fa-cash-register"></i> 送出訂單 / 結帳
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==========================================
+       TAB 2: KITCHEN QUEUE VIEW
+       ========================================== -->
+  <main class="app-view" id="kitchen-view" role="tabpanel">
+    <div class="kitchen-header">
+      <div class="kitchen-title">
+        <i class="fa-solid fa-kitchen-set" style="color: var(--primary);"></i>
+        <span>廚房出餐狀態看板</span>
+      </div>
+      <div class="kitchen-stats">
+        <div class="k-stat">待製作：<span id="k-count-pending">0</span></div>
+        <div class="k-stat">製作中：<span id="k-count-preparing">0</span></div>
+        <div class="k-stat">今日已完成：<span id="k-count-completed">0</span></div>
+      </div>
+    </div>
+
+    <!-- Active Orders Board -->
+    <div class="orders-board" id="orders-board">
+      <!-- Dynamically rendered active kitchen ticket cards -->
+    </div>
+  </main>
+
+  <!-- ==========================================
+       TAB 3: ANALYTICS DASHBOARD VIEW
+       ========================================== -->
+  <main class="app-view" id="dashboard-view" role="tabpanel">
+    <div class="dashboard-header">
+      <div class="dashboard-title">
+        <i class="fa-solid fa-chart-pie" style="color: var(--primary);"></i>
+        <span>今日收銀與營業統計</span>
+      </div>
+      <button class="reset-stats-btn" id="reset-stats-btn">
+        <i class="fa-solid fa-arrows-rotate"></i> 重設營業額記錄
+      </button>
+    </div>
+
+    <!-- Metrics Cards Grid -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-icon-box sales">
+          <i class="fa-solid fa-sack-dollar"></i>
+        </div>
+        <div class="metric-details">
+          <div class="metric-label">今日營業總額</div>
+          <div class="metric-value" id="dash-total-sales">$0</div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon-box orders">
+          <i class="fa-solid fa-receipt"></i>
+        </div>
+        <div class="metric-details">
+          <div class="metric-label">今日訂單數</div>
+          <div class="metric-value" id="dash-total-orders">0</div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon-box average">
+          <i class="fa-solid fa-hand-holding-dollar"></i>
+        </div>
+        <div class="metric-details">
+          <div class="metric-label">平均單筆消費</div>
+          <div class="metric-value" id="dash-average-sale">$0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detail Reports -->
+    <div class="reports-layout">
+      <!-- Left: Top items -->
+      <div class="report-panel">
+        <div class="panel-title">熱門商品排行</div>
+        <div class="top-items-list" id="dash-top-items">
+          <!-- Filled dynamically -->
+        </div>
+      </div>
+
+      <!-- Right: Category distribution -->
+      <div class="report-panel">
+        <div class="panel-title">類別銷售分佈</div>
+        <div class="category-bars" id="dash-category-distribution">
+          <!-- Filled dynamically -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==========================================
+       OPTIONS MODAL (CUSTOMIZATION OVERLAY)
+       ========================================== -->
+  <div class="modal-overlay" id="options-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title-area">
+          <h3 id="modal-item-name">餐點名稱</h3>
+          <span id="modal-item-desc">餐點描述細節</span>
+        </div>
+        <button class="close-modal-btn" id="close-modal-btn">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Dynamic body options inside modal -->
+      <div class="modal-body" id="modal-options-body">
+        <!-- Will be dynamically filled based on item options -->
+      </div>
+
+      <div class="modal-footer">
+        <div class="modal-total">
+          <span>目前總額</span>
+          <div class="modal-total-price" id="modal-total-price">0</div>
+        </div>
+        <button class="modal-submit-btn" id="modal-submit-btn">
+          確認加入訂單
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       RECEIPT PRINT SIMULATOR (HIDDEN BY DEFAULT)
+       ========================================== -->
+  <div id="receipt-print-area">
+    <!-- Receipt content inserted dynamically when print triggered -->
+  </div>
+
+  <!-- Import JS Logic -->
+  <script src="menu-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
